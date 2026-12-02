@@ -1,0 +1,21 @@
+{
+  "name": "@muf/web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@muf/shared": "*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-easy-crop": "6.2.5",
+    "react-router-dom": "7.18.7",
+    "socket.io-client": "4.8.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.1",
+    "sass": "1.108.2"
+  }
+}

@@ -1,2 +1,7 @@
-auth-service
-data
+node_modules/
+dist/
+data/
+.env
+coverage/
+*.tsbuildinfo
+.DS_Store
