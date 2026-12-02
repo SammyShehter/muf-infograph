@@ -1,0 +1,35 @@
+{
+  "name": "@muf/root",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "24.19.4",
+    "concurrently": "10.1.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run shared && concurrently -k \"tsc -b packages/shared --watch\" \"tsx watch apps/server/src/index.ts\" \"vite --config apps/web/vite.config.ts apps/web\"",
+    "shared": "tsc -b packages/shared",
+    "typecheck": "tsc -b",
+    "build": "tsc -b && vite build apps/web --config apps/web/vite.config.ts",
+    "test": "npm run shared && vitest run",
+    "lint": "biome check .",
+    "start": "node apps/server/dist/index.js",
+    "import:mongo": "npm run shared && tsx apps/server/scripts/import-mongo.ts"
+  },
+  "overrides": {
+    "engine.io-client": {
+      "ws": "8.23.1"
+    }
+  }
+}

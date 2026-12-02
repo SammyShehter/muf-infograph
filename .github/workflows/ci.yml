@@ -1,0 +1,42 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: docker build -t muf .
+      - name: Check runtime image size
+        run: |
+          bytes=$(docker image inspect --format '{{.Size}}' muf)
+          echo "Runtime image size is $bytes bytes"
+          test "$bytes" -lt 250000000
+      - name: Smoke test the running image
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ADMIN_PASSWORD="$(openssl rand -hex 24)" SESSION_SECRET="$(openssl rand -hex 32)"
+          tmp="$(mktemp -d)"
+          docker run -d --rm --name muf-smoke -p 127.0.0.1:8080:8080 -e ADMIN_PASSWORD -e SESSION_SECRET muf
+          trap 'docker stop muf-smoke >/dev/null; rm -rf "$tmp"' EXIT
+          url=http://localhost:8080
+          for attempt in {1..30}; do
+            if curl -fsS --max-time 2 "$url/api/health" | jq -e '.ok == true'; then break; fi
+            if [[ "$attempt" == 30 ]]; then docker logs muf-smoke; exit 1; fi
+            sleep 1
+          done
+          curl -fsS "$url/room/1" | grep -iq '<!doctype html>'
+          jq -nc '{password:env.ADMIN_PASSWORD}' | curl -fsS -c "$tmp/cookies" -H 'Content-Type: application/json' --data-binary @- "$url/api/auth/login" | jq -e '.admin == true'
+          echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWP4z8AAAAMBAQCc479ZAAAAAElFTkSuQmCC' | base64 -d > "$tmp/player.png"
+          media="$(curl -fsS -b "$tmp/cookies" -F name=Smoke -F "image=@$tmp/player.png;type=image/png" "$url/api/players" | jq -er '.imageUrl | select(startswith("/media/"))')"
+          curl -fsS "$url$media" -o "$tmp/media.webp"
+          file "$tmp/media.webp" | grep -q Web/P

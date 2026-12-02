@@ -1,0 +1,14 @@
+{
+  "name": "@muf/shared",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "version": "1.0.0",
+  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

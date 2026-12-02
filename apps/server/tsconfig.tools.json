@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["scripts", "tests", "../../packages/shared/src/*.test.ts"],
+  "references": [{ "path": "." }, { "path": "../../packages/shared" }]
+}
